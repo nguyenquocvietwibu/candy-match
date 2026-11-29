@@ -4,28 +4,28 @@ using UnityEngine.Tilemaps;
 
 namespace Views.World
 {
-    public class Board : MonoBehaviour
+    public class Board : View
     {
-        [SerializeField] private Tilemap _candyMap;
+        [SerializeField] private Tilemap _elementMap;
         [SerializeField] private Tilemap _cellMap;
-
-        public Vector3Int Anchor => _candyMap.cellBounds.min;
-        private void Awake()
+        public event Action<int, int, int, int> SwapRequested;
+        public Vector3Int Anchor => _elementMap.cellBounds.min;
+        protected override void Awake()
         {
-            _candyMap.gameObject.SetActive(false);
+            _elementMap.gameObject.SetActive(false);
             _cellMap.CompressBounds();
-            _candyMap.CompressBounds();
+            _elementMap.CompressBounds();
         }
         public void ForeachTile(Action<Vector3Int, Sprite> action)
         {
-            BoundsInt candyMapBounds = _candyMap.cellBounds;
+            BoundsInt candyMapBounds = _elementMap.cellBounds;
             BoundsInt cellMapBounds = _cellMap.cellBounds;
 
             foreach (Vector3Int cellPos in cellMapBounds.allPositionsWithin)
             {
-                if (!_cellMap.HasTile(cellPos)) return;
+                if (!_cellMap.HasTile(cellPos)) continue;
                 Vector3Int tilePos = cellPos;
-                Sprite candySprite = _candyMap.GetSprite(tilePos);
+                Sprite candySprite = _elementMap.GetSprite(tilePos);
                 action?.Invoke(tilePos, candySprite);
             }
         }

@@ -1,44 +1,34 @@
 using System;
 using System.Collections.Generic;
+using System.Threading;
 using System.Threading.Tasks;
 
 namespace Core
 {
-    public enum GameSceneCategory
-    {
-        Title,
-        Gameplay,
-    }
+
+
     public class SceneNavigator
     {
-        private IView _currentScene;
-        private readonly Dictionary<GameSceneCategory, IView> _sceneViewDict;
+        private IScene _currentScene;
+        private Dictionary<SceneCategory, IScene> _sceneDict;
         private readonly IFader _screenFader;
 
         public SceneNavigator(
-            Dictionary<GameSceneCategory, IView> sceneViewDict, 
-            IFader screenFader)
+            IFader screenFader, 
+            Dictionary<SceneCategory, IScene> sceneDict)
         {
             _screenFader = screenFader;
-            _sceneViewDict = sceneViewDict;
-            foreach (var pair in sceneViewDict)
-            {
-                pair.Value.Hide();
-            }
+            _sceneDict = sceneDict;
         }
-        public void Register(GameSceneCategory gameScene, IView scene)
+        public async ValueTask NavigateToAsync(SceneCategory sceneKey)
         {
-            _sceneViewDict[gameScene] = scene;
-        }
-        public async ValueTask NavigateToAsync(GameSceneCategory gameScene, Action onSceneChanging = null)
-        {
-            IView sceneView = _sceneViewDict[gameScene];
             await _screenFader.FadeOutAsync();
-            _currentScene?.Hide();
-            onSceneChanging?.Invoke();
-            _currentScene = sceneView;
-            _currentScene.Show();
+            _currentScene?.Exit();
+            _currentScene = _sceneDict[sceneKey];
+            _currentScene.Enter();
             await _screenFader.FadeInAsync();
+            if (_currentScene is IStartableScene currentStartableScene) currentStartableScene.Start();
         }
     }
+
 }

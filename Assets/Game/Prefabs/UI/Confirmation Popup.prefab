@@ -11,7 +11,6 @@ GameObject:
   - component: {fileID: 8179402837645456652}
   - component: {fileID: 7750651256481617020}
   - component: {fileID: 3698233480481760694}
-  - component: {fileID: 7795465129913047385}
   - component: {fileID: 6470710884665292473}
   m_Layer: 5
   m_Name: Confirmation Popup
@@ -78,18 +77,6 @@ MonoBehaviour:
   m_FillOrigin: 0
   m_UseSpriteMesh: 0
   m_PixelsPerUnitMultiplier: 1
---- !u!114 &7795465129913047385
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 608739739866600003}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 0814aa9576a0bd749bc2554865c20e58, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Views.View
 --- !u!114 &6470710884665292473
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -104,7 +91,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Views.UI.ConfirmationPopup
   _confirmButton: {fileID: 5809550275518599368}
   _cancelButton: {fileID: 3816519645577139006}
-  _view: {fileID: 7795465129913047385}
+  _view: {fileID: 0}
 --- !u!1 &7196298584441926269
 GameObject:
   m_ObjectHideFlags: 0

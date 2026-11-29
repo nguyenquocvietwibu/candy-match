@@ -11,6 +11,7 @@ GameObject:
   - component: {fileID: 23277601700808521}
   - component: {fileID: 4750138600850573904}
   - component: {fileID: 9209170905093818286}
+  - component: {fileID: 1697492797355334833}
   m_Layer: 0
   m_Name: Candy
   m_TagString: Untagged
@@ -106,3 +107,16 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::View.World.Candy
   _spriteRenderer: {fileID: 4750138600850573904}
+  _view: {fileID: 1697492797355334833}
+--- !u!114 &1697492797355334833
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7186564744693760375}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0814aa9576a0bd749bc2554865c20e58, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Views.View

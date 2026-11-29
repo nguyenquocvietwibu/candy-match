@@ -1,5 +1,6 @@
 
 using System;
+using System.Collections.Generic;
 using UnityEngine;
 using Utils;
 
@@ -17,6 +18,8 @@ namespace Views.UI
         [SerializeField] private TimeToReadyPopup _timeToReadyPopup;
         [SerializeField] private ConfirmationPopup _restartConfirmationPopup;
         [SerializeField] private ConfirmationPopup _mainMenuConfirmationPopup;
+        [SerializeField] private ConfirmationPopup _quitConfirmationPopup;
+        public ConfirmationPopup QuitConfirmationPopup => _quitConfirmationPopup;
         public ConfirmationPopup RestartConfirmationPopup => _restartConfirmationPopup;
         public ConfirmationPopup MainMenuConfirmationPopup => _mainMenuConfirmationPopup;
         public MainMenu MainMenu => _mainMenu;

@@ -2,8 +2,8 @@
 using System.Threading;
 using System.Threading.Tasks;
 
-public interface ITimeToReadyPopup 
+public interface ITimeToReadyPopup : IView
 {
-    public void SetDefault();
+    public void Reset();
     public ValueTask CountDownAsync(CancellationToken token);
 }

@@ -10,9 +10,10 @@ using Views.World;
 
 public class GameCompositionRoot : MonoBehaviour
 {
-    //[SerializeField] private PrefabProviderSO _prefabProviderSO;
-    //[SerializeField] private CandyDatabaseSO _candyDbSO;
+    [SerializeField] private PrefabProviderSO _prefabProviderSO;
+    [SerializeField] private CandyDatabaseSO _candyDbSO;
     [SerializeField] private GameUI _gameUI;
+    [SerializeField] private Board _board;
     private async void Start()
     {
         await InitAsync();
@@ -20,72 +21,73 @@ public class GameCompositionRoot : MonoBehaviour
 
     private async UniTask InitAsync()
     {
-        IMainMenu mainMenu = _gameUI.MainMenu;
-        IPauseMenu pauseMenu = _gameUI.PauseMenu;
-        ISettingsMenu settingsMenu = _gameUI.SettingsMenu;
-        IHUD hud = _gameUI.HUD;
-        ITimeToReadyPopup timeToReadyPopup = _gameUI.TimeToReadyPopup;
-        IConfirmationPopup restartConfirmationPopup = _gameUI.RestartConfirmationPopup;
-        IConfirmationPopup mainMenuConfirmationPopup = _gameUI.MainMenuConfirmationPopup;
-        IView mainMenuView = _gameUI.MainMenu.View;
-        IView restartConfirmationPopupView = _gameUI.RestartConfirmationPopup.View;
+        AppService appService = new();
+        Transform candyPoolHolder = new GameObject("Candy Pool").transform;
 
-        ViewGroup gameplayViewGroup = new(
-            new HashSet<IView>
+        ObjectPool<Candy> candyPool = new(
+            createFunc: () =>
             {
-                _gameUI.GameplayBg.View,
-                _gameUI.TimeToReadyPopup.View
-            });
+                Candy candy = Instantiate(_prefabProviderSO.Candy, candyPoolHolder);
+                candy.Hide();
+                return candy;
+            },
+            onReturn: (candy) =>
+            {
+                candy.transform.SetParent(candyPoolHolder);
+            },
+            prewarmQuantity: 111);
 
-        Dictionary<GameSceneCategory, IView> sceneViewDict = new()
+
+        TitleScene titleScene = new(
+            mainMenu: _gameUI.MainMenu,
+            quitConfirmationPopup: _gameUI.QuitConfirmationPopup);
+
+        CandyBoard candyBoard = new(
+            board: _board,
+            candyPool: candyPool,
+            candyDbSO: _candyDbSO);
+
+        GameplayScene gameplayScene = new(
+            hud: _gameUI.HUD,
+            pauseMenu: _gameUI.PauseMenu,
+            timeToReadyPopup: _gameUI.TimeToReadyPopup,
+            mainMenuConfirmationPopup: _gameUI.MainMenuConfirmationPopup,
+            restartConfirmtaionPopup: _gameUI.RestartConfirmationPopup,
+            worldTime: new WorldTime(),
+            boardView: candyBoard);
+
+        Dictionary<SceneCategory, IScene> sceneDict = new()
         {
-            [GameSceneCategory.Title] = _gameUI.MainMenu.View,
-            [GameSceneCategory.Gameplay] = gameplayViewGroup,
+            [SceneCategory.Title] = titleScene,
+            [SceneCategory.Gameplay] = gameplayScene,
         };
 
-        Dictionary<UIModalCategory, IView> uiModalViewDict = new()
-        {
-            [UIModalCategory.PauseMenu] = _gameUI.PauseMenu.View,
-            [UIModalCategory.SettingsMenu] = _gameUI.SettingsMenu.View,
-            [UIModalCategory.RestartConfirmationPopup] = _gameUI.RestartConfirmationPopup.View,
-            [UIModalCategory.MainMenuConfirmationPopup] = _gameUI.MainMenuConfirmationPopup.View,
-        };
-
-        UIModalNavigator uiModalNavigator = new(uiModalViewDict);
+        AppQuitCoordinator appQuitCoordinator = new(
+            quitRequester: titleScene,
+            quitService: appService);
 
         SceneNavigator sceneNavigator = new(
             screenFader: _gameUI.ScreenFader,
-            sceneViewDict: sceneViewDict);
+            sceneDict: sceneDict);
+
+        SettingsCoordinator settingsCoordinator = new(
+            requesters: new HashSet<ISettingsRequester>()
+            {
+                titleScene,
+                gameplayScene
+            },
+            _gameUI.SettingsMenu);
 
         SceneCoordinator sceneCoordinator = new(
-            sceneNavigator: sceneNavigator,
-            pauseMenu: pauseMenu,
-            mainMenu: mainMenu,
-            restartConfirmationPopup: restartConfirmationPopup,
-            mainMenuConfirmationPopup: mainMenuConfirmationPopup);
-
-        UIModalCoordinator uiModalCoordinator = new(
-            sceneCoordinator: sceneCoordinator,
-            uiModalNavigator: uiModalNavigator,
-            mainMenu: mainMenu,
-            settingsMenu: settingsMenu,
-            pauseMenu: pauseMenu,
-            hud: hud,
-            restartConfirmationPopup: restartConfirmationPopup,
-            mainMenuConfirmationPopup: mainMenuConfirmationPopup);
-
-        GameplayCoordinator gameplayCoordinator = new(
-            sceneCoordinator: sceneCoordinator,
-            timeToReadyPopup: timeToReadyPopup,
-            pauseMenu: pauseMenu,
-            restartConfirmationPopup: restartConfirmationPopup,
-            mainMenuConfirmationPopup: mainMenuConfirmationPopup,
-            hud: hud,
-            worldTimeService: new WorldTimeService());
-
+            navigateSceneRequesters: new HashSet<INavigateSceneRequester>
+            {
+                titleScene,
+                gameplayScene
+            },
+            sceneNavigator: sceneNavigator);
 
         await UniTask.Delay(TimeSpan.FromSeconds(1));
-        await sceneNavigator.NavigateToAsync(GameSceneCategory.Title);
+        await sceneCoordinator.CoordinateTo(SceneCategory.Title);
     }
 
 }

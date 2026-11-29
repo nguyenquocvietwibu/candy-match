@@ -1,64 +1,74 @@
 ﻿
 using System;
-
 namespace Models
 {
     public class Grid
     {
         private readonly int _collumnCount;
-        private readonly int[] _elementIdArray;
-        private int _elementIdCount = 0;
-        public int ElementCount => _elementIdCount;
+        private readonly int[] _idArray;
+        private int _idCount = 0;
+        public int IdCount => _idCount;
 
         public Grid(int intitialRowCount = 10, int initialCollumnCount = 10)
         {
-            _elementIdArray = new int[intitialRowCount * initialCollumnCount];
+            _idArray = new int[intitialRowCount * initialCollumnCount];
             _collumnCount = initialCollumnCount;
         }
         public ReadOnlySpan<int> AsReadOnlySpan()
         {
-            return _elementIdArray.AsSpan(0, _collumnCount);
+            return _idArray.AsSpan(0, _collumnCount);
         }
-        public bool TryGetElementId(int rowPosition, int collumnPosition, out int result)
+        public bool TryGetId(int row, int collumn, out int result)
         {
-            result = _elementIdArray[GetElementIdIndex(rowPosition, collumnPosition)];
+            result = _idArray[GetIdIndex(row, collumn)];
             return result != 0;
         }
-        public void SetElementId(int rowPosition, int columnPosition, int newElementId)
+        public void SetId(int row, int column, int newId)
         {
-            int elementIdIndex = GetElementIdIndex(rowPosition, columnPosition);
-            int oldElementId = _elementIdArray[elementIdIndex];
+            int idIndex = GetIdIndex(row, column);
+            int oldId = _idArray[idIndex];
 
-            if (oldElementId == newElementId) return;
+            if (oldId == newId) return;
 
-            _elementIdArray[elementIdIndex] = newElementId;
+            _idArray[idIndex] = newId;
 
-            bool isOldIdEmpty = oldElementId == 0;
-            bool isNewIdEmpty = newElementId == 0;
+            bool isOldIdEmpty = oldId == 0;
+            bool isNewIdEmpty = newId == 0;
 
             if (isOldIdEmpty && !isNewIdEmpty)
             {
-                _elementIdCount++;
+                _idCount++;
                 return;
             }
             if (!isOldIdEmpty && isNewIdEmpty)
             {
-                _elementIdCount--;
+                _idCount--;
                 return;
             }
         }
-        private int GetElementIdIndex(int rowPosition, int collumnPosition)
+        public void SwapPairIdAt(int rowA, int collumnA, int rowB, int collumnB)
         {
-            return rowPosition * _collumnCount + collumnPosition;
+            int idIndexA = GetIdIndex(rowA, collumnA);
+            int idIndexB = GetIdIndex(rowB, collumnB);
+
+            int cachedIdIndexA = _idArray[idIndexA];
+            _idArray[idIndexA] = _idArray[idIndexB];
+            _idArray[idIndexB] = cachedIdIndexA;
         }
-        public void Clear()
+        private int GetIdIndex(int row, int collumn)
         {
-            for (int i = _elementIdCount - 1; i >= 0; i--)
+            return row * _collumnCount + collumn;
+        }
+        public void RemoveAll(Action<int> onEachRemovedId = null)
+        {
+            for (int i = _idCount - 1; i >= 0; i--)
             {
-                _elementIdArray[i] = 0;
-                _elementIdCount--;
+                int removedId = _idArray[i];
+                _idArray[i] = 0;
+                onEachRemovedId?.Invoke(removedId);
+                _idCount--;
             }
-            Utils.Debugger.Log("Grid element id count: " + _elementIdCount);
+
         }
     }
 }

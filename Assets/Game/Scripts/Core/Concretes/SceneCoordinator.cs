@@ -1,51 +1,38 @@
 ﻿using System;
 using System.Collections;
+using System.Collections.Generic;
+using System.Threading.Tasks;
 
 namespace Core
 {
     public class SceneCoordinator
     {
-        private SceneNavigator _sceneNavigator;
-        private IMainMenu _mainMenu;
-        private IPauseMenu _pauseMenu;
-        private IConfirmationPopup _restartConfirmationPopup;
-        private IConfirmationPopup _mainMenuConfirmationPopup;
-        public event Action ChangedToGameplayScene;
-        public event Action ChangingToGameplayScene;
-        public event Action SceneChanging;
+        public IEnumerable<INavigateSceneRequester> _navigateSceneRequesters;
+        public SceneNavigator _sceneNavigator;
         public SceneCoordinator(
-            SceneNavigator sceneNavigator,
-            IPauseMenu pauseMenu,
-            IMainMenu mainMenu, 
-            IConfirmationPopup restartConfirmationPopup,
-            IConfirmationPopup mainMenuConfirmationPopup)
+            IEnumerable<INavigateSceneRequester> navigateSceneRequesters,
+            SceneNavigator sceneNavigator)
         {
-            _restartConfirmationPopup = restartConfirmationPopup;
-            _mainMenuConfirmationPopup = mainMenuConfirmationPopup;
+            _navigateSceneRequesters = navigateSceneRequesters;
             _sceneNavigator = sceneNavigator;
-            _pauseMenu = pauseMenu;
-            _mainMenu = mainMenu;
 
-            _mainMenu.PlayButtonClicked += OnPlayButtonClicked;
-            _mainMenuConfirmationPopup.ConfirmButtonClicked += OnMainMenuButtonClicked;
-            _restartConfirmationPopup.ConfirmButtonClicked += OnPlayButtonClicked;
+            foreach (INavigateSceneRequester requester in _navigateSceneRequesters)
+            {
+                requester.NavigateRequested += OnNavigateRequested;
+            }
         }
 
-        private async void OnMainMenuButtonClicked()
+        private async void OnNavigateRequested(SceneCategory sceneKey)
         {
-            await _sceneNavigator.NavigateToAsync(GameSceneCategory.Title, OnGameplaySceneChanging);
+            try
+            {
+                await _sceneNavigator.NavigateToAsync(sceneKey);
+            }
+            catch (OperationCanceledException) { }
         }
-
-        private async void OnPlayButtonClicked()
+        public async ValueTask CoordinateTo(SceneCategory sceneKey)
         {
-            await _sceneNavigator.NavigateToAsync(GameSceneCategory.Gameplay, OnGameplaySceneChanging);
-            ChangedToGameplayScene?.Invoke();
-        }
-
-        private void OnGameplaySceneChanging()
-        {
-            SceneChanging?.Invoke();
-            ChangingToGameplayScene?.Invoke();
+            OnNavigateRequested(sceneKey);
         }
     }
 }

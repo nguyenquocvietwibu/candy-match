@@ -8,7 +8,7 @@ namespace Core
         private Func<T> _createFunc;
         private Action<T> _onRent;
         private Action<T> _onReturn;
-        public ObjectPool(Func<T> createFunc, Action<T> onRent, Action<T> onReturn, int prewarmQuantity = 100)
+        public ObjectPool(Func<T> createFunc, Action<T> onRent = null, Action<T> onReturn = null, int prewarmQuantity = 100)
         {
             _onRent = onRent;
             _createFunc = createFunc;
@@ -28,7 +28,7 @@ namespace Core
         {
             T element;
             if (_elementStack.Count == 0) element = _createFunc.Invoke();
-            element =  _elementStack.Pop();
+            else element = _elementStack.Pop();
             _onRent?.Invoke(element);
             return element;
         }
@@ -36,6 +36,7 @@ namespace Core
         public void Return(T obj)
         {
             _onReturn?.Invoke(obj);
+            _elementStack.Push(obj);
         }
 
         private T CreateElement()

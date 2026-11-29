@@ -1,18 +1,16 @@
-using System;
+﻿using System.Collections;
 using UnityEngine;
-namespace Views
+
+public class View : MonoBehaviour, IView
 {
-    public class View : MonoBehaviour, IView
+    protected virtual void Awake() { }
+    public void Hide()
     {
-        public event Action Showed;
-        public void Hide()
-        {
-            gameObject.SetActive(false);
-        }
-        public void Show()
-        {
-            gameObject.SetActive(true);
-            Showed?.Invoke();
-        }
+        gameObject.SetActive(false);
+    }
+
+    public void Show()
+    {
+        gameObject.SetActive(true);
     }
 }

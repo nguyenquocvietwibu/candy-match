@@ -4,7 +4,7 @@ using UnityEngine.UI;
 
 namespace Views.UI
 {
-    public class SettingsMenu : MonoBehaviour, ISettingsMenu
+    public class SettingsMenu : HideOnAwakeView, ISettingsMenuView
     {
         [SerializeField] private Button _backButton;
         [SerializeField] private Slider _sfxSlider;
@@ -15,13 +15,12 @@ namespace Views.UI
         [SerializeField] private Toggle _30FPSToggle;
         [SerializeField] private Toggle _60FPSToggle;
         [SerializeField] private Toggle _120FPSToggle;
-        [SerializeField] private View _view;
-        public View View => _view;
 
         public event Action BackButtonClicked;
 
-        private void Awake()
+        protected override void Awake()
         {
+            base.Awake();
             _backButton.onClick.AddListener(OnBackButtonClicked);
         }
 
